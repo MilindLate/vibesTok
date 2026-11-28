@@ -4,7 +4,7 @@ import { useApp } from "../context/AppContext";
 import { formatNumber } from "../data/mockData";
 import {
   Grid, Bookmark, Heart, Settings, Share2, Camera,
-  UserPlus, UserCheck, ShieldCheck, Globe
+  UserPlus, UserCheck, ShieldCheck, Globe, Upload
 } from "lucide-react";
 
 const ProfilePage = () => {
@@ -126,6 +126,12 @@ const ProfilePage = () => {
           >
             Edit Profile
           </button>
+          <button
+            className="profile-upload-pill-btn"
+            onClick={() => navigate("/upload")}
+          >
+            <Upload size={14} /> Upload Vibe
+          </button>
           <button className="share-profile-btn" onClick={handleShare}>
             Share Profile
           </button>
@@ -148,9 +154,16 @@ const ProfilePage = () => {
       <div className="video-grid">
         {currentItems.length === 0 && (
           <div className="empty-grid">
-            {tab === "videos" && "No uploaded videos yet. Create your first vibe! 🎬"}
-            {tab === "liked" && "Videos you like will appear here ❤️"}
-            {tab === "saved" && "Saved videos will appear here 🔖"}
+            <p>
+              {tab === "videos" && "No uploaded videos yet. Create your first vibe! 🎬"}
+              {tab === "liked" && "Videos you like will appear here ❤️"}
+              {tab === "saved" && "Saved videos will appear here 🔖"}
+            </p>
+            {tab === "videos" && (
+              <button className="empty-upload-cta-btn" onClick={() => navigate("/upload")}>
+                <Upload size={15} /> Upload Your First Vibe
+              </button>
+            )}
           </div>
         )}
         {currentItems.map((video) => (
@@ -159,7 +172,17 @@ const ProfilePage = () => {
             className="grid-item"
             onClick={() => handlePlayVideo(video.id)}
           >
-            <img src={video.thumbnail} alt="video thumbnail" className="grid-thumb" />
+            <img
+              src={video.thumbnail}
+              alt={video.caption || "video thumbnail"}
+              className="grid-thumb"
+              onError={(e) => {
+                e.target.src = "https://picsum.photos/seed/" + video.id + "/400/700";
+              }}
+            />
+            {video.isUserUpload && (
+              <span className="grid-user-upload-badge">Your Vibe</span>
+            )}
             <div className="grid-overlay">
               <Heart size={14} fill="white" />
               <span>{formatNumber(video.likes)}</span>

@@ -9,7 +9,22 @@ const AppContext = createContext(null);
 export const AppProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(mockUsers[0]);
   const [users, setUsers]               = useState(mockUsers);
-  const [videos, setVideos]             = useState(mockVideos);
+  const [videos, setVideos]             = useState(() => {
+    try {
+      const stored = localStorage.getItem("vibestok_user_uploads");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const mockIds = new Set(mockVideos.map((v) => v.id));
+          const unique = parsed.filter((v) => !mockIds.has(v.id));
+          return [...unique, ...mockVideos];
+        }
+      }
+    } catch (e) {
+      console.warn("Could not load stored uploads", e);
+    }
+    return mockVideos;
+  });
   const [likedVideos, setLikedVideos]   = useState(new Set());
   const [savedVideos, setSavedVideos]   = useState(new Set());
   const [followedUsers, setFollowedUsers] = useState(new Set(["u3", "u5"]));
@@ -104,9 +119,31 @@ const loadingRef = useRef(false);
     setMessages((prev) => prev.map((m) => m.id === msgId ? { ...m, unread: false } : m));
   }, []);
 const addVideo = useCallback((video) => {
-  setVideos((prev) => [video, ...prev]);
+  setVideos((prev) => {
+    const updated = [video, ...prev];
+    try {
+      const userUploads = updated.filter((v) => v.isUserUpload || v.userId === currentUser.id);
+      localStorage.setItem("vibestok_user_uploads", JSON.stringify(userUploads));
+    } catch (e) {
+      console.warn("Storage save failed", e);
+    }
+    return updated;
+  });
   setVisibleCount((c) => c + 1);
-}, []);
+}, [currentUser.id]);
+
+const deleteVideo = useCallback((videoId) => {
+  setVideos((prev) => {
+    const updated = prev.filter((v) => v.id !== videoId);
+    try {
+      const userUploads = updated.filter((v) => v.isUserUpload || v.userId === currentUser.id);
+      localStorage.setItem("vibestok_user_uploads", JSON.stringify(userUploads));
+    } catch (e) {
+      console.warn("Storage save failed", e);
+    }
+    return updated;
+  });
+}, [currentUser.id]);
 
   const getUserById = useCallback((id) => {
     if (!id) return null;
@@ -170,6 +207,7 @@ const loadUntil = useCallback((count) => {
       markNotificationsRead,
       markMessageRead,
       addVideo,
+      deleteVideo,
       getUserById,
     }}>
       {children}

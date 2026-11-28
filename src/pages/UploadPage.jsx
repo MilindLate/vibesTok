@@ -1,11 +1,11 @@
 import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Upload, Video, Music2, Hash, Type, X, Check, Eye } from "lucide-react";
+import { Upload, Video, Music2, Hash, Type, X, Check, Eye, User, Play } from "lucide-react";
 import { useApp } from "../context/AppContext";
 
 const UploadPage = () => {
   const navigate = useNavigate();
-  const { currentUser, addVideo } = useApp();
+  const { currentUser, addVideo, setActiveFeedVideoId } = useApp();
 
   const [step, setStep] = useState(1); // 1 = select, 2 = details, 3 = success
   const [file, setFile] = useState(null);
@@ -15,6 +15,8 @@ const UploadPage = () => {
   const [tags, setTags] = useState("");
   const [privacy, setPrivacy] = useState("everyone");
   const [uploading, setUploading] = useState(false);
+  const [postedVideoId, setPostedVideoId] = useState(null);
+  const [postedThumb, setPostedThumb] = useState(null);
   const fileRef = useRef(null);
 
   const handleFile = (e) => {
@@ -43,6 +45,16 @@ const UploadPage = () => {
     }
   };
 
+  const handleUseSample = (e) => {
+    e.stopPropagation();
+    const sampleUrl = "https://assets.mixkit.co/videos/preview/mixkit-young-woman-skater-performing-a-trick-41121-large.mp4";
+    setPreview(sampleUrl);
+    setFile({ name: "sample-dance-vibe.mp4", size: 5242880 });
+    setCaption("Just dropped this new trick! How did I do? 🔥 #skate #vibes");
+    setTags("skate, vibes, tricks, fyp");
+    setStep(2);
+  };
+
   const handlePost = () => {
     if (!caption.trim()) {
       alert("Please add a caption for your vibe!");
@@ -55,11 +67,14 @@ const UploadPage = () => {
         .map((t) => t.trim().replace(/^#/, ""))
         .filter(Boolean);
 
+      const thumbSeed = Date.now();
+      const thumb = `https://picsum.photos/seed/vibes${thumbSeed}/400/700`;
+
       const newVideo = {
-        id: `v_${Date.now()}`,
+        id: `v_${thumbSeed}`,
         userId: currentUser.id,
         videoUrl: preview || "https://www.w3schools.com/html/mov_bbb.mp4",
-        thumbnail: "https://picsum.photos/seed/" + Date.now() + "/400/700",
+        thumbnail: thumb,
         caption: caption.trim(),
         sound: sound.trim() || `Original Sound - ${currentUser.displayName}`,
         soundCover: currentUser.avatar,
@@ -70,9 +85,12 @@ const UploadPage = () => {
         duration: 15,
         tags: parsedTags.length > 0 ? parsedTags : ["VibesTok"],
         createdAt: new Date().toISOString(),
+        isUserUpload: true,
       };
 
       addVideo(newVideo);
+      setPostedVideoId(newVideo.id);
+      setPostedThumb(thumb);
       setUploading(false);
       setStep(3);
     }, 1800);
@@ -86,6 +104,8 @@ const UploadPage = () => {
     setSound("");
     setTags("");
     setPrivacy("everyone");
+    setPostedVideoId(null);
+    setPostedThumb(null);
   };
 
   return (
@@ -114,6 +134,10 @@ const UploadPage = () => {
           <p>Or drag and drop a video file</p>
           <span className="upload-specs">MP4, WebM or MOV • Up to 500MB • 720p or higher</span>
           <button className="select-file-btn">Select From Device</button>
+          <div className="upload-or-divider"><span>or</span></div>
+          <button type="button" className="sample-video-btn" onClick={handleUseSample}>
+            🎬 Try with Demo Video
+          </button>
         </div>
       )}
 
@@ -216,12 +240,33 @@ const UploadPage = () => {
             <Check size={48} />
           </div>
           <h2>Your Vibe is Live! 🎉</h2>
-          <p>Your video has been published and is now recommended on the For You feed.</p>
+          <p>Your video has been published and is now on the For You feed and your profile.</p>
+
+          {postedThumb && (
+            <div className="success-thumb-preview">
+              <img src={postedThumb} alt="Your uploaded video thumbnail" className="success-thumb-img" />
+              <div className="success-thumb-badge">
+                <Play size={16} fill="white" /> Live
+              </div>
+            </div>
+          )}
+
           <div className="success-actions">
-            <button className="post-btn" onClick={() => navigate("/")}>
-              Watch on For You Feed
+            <button className="post-btn success-action-btn" onClick={() => navigate("/profile")}>
+              <User size={16} /> View My Profile
             </button>
-            <button className="draft-btn" onClick={reset}>
+            <button
+              className="post-btn success-action-btn secondary-action"
+              onClick={() => {
+                if (postedVideoId) {
+                  setActiveFeedVideoId(postedVideoId);
+                }
+                navigate("/");
+              }}
+            >
+              <Play size={16} /> Watch in Feed
+            </button>
+            <button className="draft-btn success-action-btn" onClick={reset}>
               Upload Another Vibe
             </button>
           </div>
