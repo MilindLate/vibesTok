@@ -10,6 +10,7 @@ A fast, interactive, and responsive TikTok-like short-form social video platform
 
 
 
+
 ## ✨ Features
 
 - 🎥 **Snap-Scroll Vertical Video Feed**: Continuous vertical feed with wheel scroll, touch swipe, keyboard arrows (`↑`/`↓`), and desktop navigation buttons.
