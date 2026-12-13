@@ -1,20 +1,39 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import VideoCard from "../VideoCard/VideoCard";
-import { ChevronUp, ChevronDown } from "lucide-react";
+import { ChevronUp, ChevronDown, Users } from "lucide-react";
 
-const PREFETCH_THRESHOLD = 3; 
-const DOT_WINDOW = 5;         
+const PREFETCH_THRESHOLD = 3;
+const DOT_WINDOW = 5;
 
-const Feed = () => {
+const Feed = ({ feedTab = "foryou" }) => {
+  const navigate = useNavigate();
   const {
-    videos, feedVideos, activeFeedVideoId, setActiveFeedVideoId,
-    hasMore, isLoadingMore, loadMore, loadUntil,
+    videos,
+    feedVideos,
+    followedUsers,
+    currentUser,
+    activeFeedVideoId,
+    setActiveFeedVideoId,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+    loadUntil,
   } = useApp();
   const [currentIndex, setCurrentIndex] = useState(0);
   const containerRef = useRef(null);
   const startYRef = useRef(null);
   const isScrollingRef = useRef(false);
+
+  const displayedVideos = useMemo(() => {
+    if (feedTab === "following") {
+      return videos.filter((v) => followedUsers.has(v.userId) || v.userId === currentUser.id);
+    }
+    return feedVideos;
+  }, [feedTab, videos, feedVideos, followedUsers, currentUser.id]);
+
+  const safeIndex = Math.min(currentIndex, Math.max(0, displayedVideos.length - 1));
 
   useEffect(() => {
     if (activeFeedVideoId) {
@@ -28,15 +47,18 @@ const Feed = () => {
   }, [activeFeedVideoId, videos, setActiveFeedVideoId, loadUntil]);
 
   useEffect(() => {
-    if (hasMore && !isLoadingMore && currentIndex >= feedVideos.length - PREFETCH_THRESHOLD) {
+    if (feedTab === "foryou" && hasMore && !isLoadingMore && safeIndex >= feedVideos.length - PREFETCH_THRESHOLD) {
       loadMore();
     }
-  }, [currentIndex, feedVideos.length, hasMore, isLoadingMore, loadMore]);
+  }, [feedTab, safeIndex, feedVideos.length, hasMore, isLoadingMore, loadMore]);
 
-  const scrollTo = useCallback((index) => {
-    if (index < 0 || index >= feedVideos.length) return;
-    setCurrentIndex(index);
-  }, [feedVideos.length]);
+  const scrollTo = useCallback(
+    (index) => {
+      if (index < 0 || index >= displayedVideos.length) return;
+      setCurrentIndex(index);
+    },
+    [displayedVideos.length]
+  );
 
   useEffect(() => {
     const handleWheel = (e) => {
@@ -44,9 +66,9 @@ const Feed = () => {
       if (isScrollingRef.current) return;
       isScrollingRef.current = true;
       if (e.deltaY > 30) {
-        scrollTo(currentIndex + 1);
+        scrollTo(safeIndex + 1);
       } else if (e.deltaY < -30) {
-        scrollTo(currentIndex - 1);
+        scrollTo(safeIndex - 1);
       }
       setTimeout(() => {
         isScrollingRef.current = false;
@@ -54,8 +76,10 @@ const Feed = () => {
     };
 
     const handleKey = (e) => {
-      if (e.key === "ArrowDown" || e.key === "j") scrollTo(currentIndex + 1);
-      if (e.key === "ArrowUp" || e.key === "k") scrollTo(currentIndex - 1);
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowDown" || e.key === "j") scrollTo(safeIndex + 1);
+      if (e.key === "ArrowUp" || e.key === "k") scrollTo(safeIndex - 1);
     };
 
     const el = containerRef.current;
@@ -70,7 +94,7 @@ const Feed = () => {
       }
       window.removeEventListener("keydown", handleKey);
     };
-  }, [currentIndex, scrollTo]);
+  }, [safeIndex, scrollTo]);
 
   const handleTouchStart = (e) => {
     startYRef.current = e.touches[0].clientY;
@@ -81,13 +105,26 @@ const Feed = () => {
     const diff = startYRef.current - e.changedTouches[0].clientY;
     if (Math.abs(diff) > 40) {
       if (diff > 0) {
-        scrollTo(currentIndex + 1);
+        scrollTo(safeIndex + 1);
       } else {
-        scrollTo(currentIndex - 1);
+        scrollTo(safeIndex - 1);
       }
     }
     startYRef.current = null;
   };
+
+  if (displayedVideos.length === 0) {
+    return (
+      <div className="feed-container feed-empty-state">
+        <Users size={48} className="feed-empty-icon" />
+        <h3>Follow creators to see their vibes</h3>
+        <p>Videos from creators you follow will show up right here.</p>
+        <button className="post-btn" onClick={() => navigate("/discover")}>
+          Explore Discover
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -98,16 +135,16 @@ const Feed = () => {
     >
       <div
         className="feed-track"
-        style={{ transform: `translateY(-${currentIndex * 100}%)` }}
+        style={{ transform: `translateY(-${safeIndex * 100}%)` }}
       >
-        {feedVideos.map((video, i) => (
+        {displayedVideos.map((video, i) => (
           <div key={video.id} className="feed-slot">
-            <VideoCard video={video} isActive={i === currentIndex} />
+            <VideoCard video={video} isActive={i === safeIndex} />
           </div>
         ))}
       </div>
 
-      {isLoadingMore && (
+      {isLoadingMore && feedTab === "foryou" && (
         <div className="feed-loading" role="status" aria-label="Loading more videos">
           <div className="feed-spinner" />
         </div>
@@ -117,16 +154,16 @@ const Feed = () => {
       <div className="feed-nav-controls">
         <button
           className="feed-nav-btn"
-          disabled={currentIndex === 0}
-          onClick={() => scrollTo(currentIndex - 1)}
+          disabled={safeIndex === 0}
+          onClick={() => scrollTo(safeIndex - 1)}
           aria-label="Previous video"
         >
           <ChevronUp size={22} />
         </button>
         <button
           className="feed-nav-btn"
-          disabled={currentIndex === feedVideos.length - 1}
-          onClick={() => scrollTo(currentIndex + 1)}
+          disabled={safeIndex >= displayedVideos.length - 1}
+          onClick={() => scrollTo(safeIndex + 1)}
           aria-label="Next video"
         >
           <ChevronDown size={22} />
@@ -135,11 +172,11 @@ const Feed = () => {
 
       {/* Progress dots indicator (windowed) */}
       <div className="feed-dots">
-        {feedVideos.map((_, i) =>
-          Math.abs(i - currentIndex) <= DOT_WINDOW ? (
+        {displayedVideos.map((_, i) =>
+          Math.abs(i - safeIndex) <= DOT_WINDOW ? (
             <div
               key={i}
-              className={`feed-dot ${i === currentIndex ? "active" : ""}`}
+              className={`feed-dot ${i === safeIndex ? "active" : ""}`}
               onClick={() => scrollTo(i)}
             />
           ) : null

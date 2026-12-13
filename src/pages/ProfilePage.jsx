@@ -4,7 +4,7 @@ import { useApp } from "../context/AppContext";
 import { formatNumber } from "../data/mockData";
 import {
   Grid, Bookmark, Heart, Settings, Share2, Camera,
-  UserPlus, UserCheck, ShieldCheck, Globe, Upload
+  UserPlus, UserCheck, ShieldCheck, Globe, Upload, Trash2
 } from "lucide-react";
 
 const ProfilePage = () => {
@@ -17,6 +17,7 @@ const ProfilePage = () => {
     savedVideos,
     followedUsers,
     toggleFollow,
+    deleteVideo,
     setActiveFeedVideoId
   } = useApp();
   const [tab, setTab] = useState("videos");
@@ -181,7 +182,22 @@ const ProfilePage = () => {
               }}
             />
             {video.isUserUpload && (
-              <span className="grid-user-upload-badge">Your Vibe</span>
+              <>
+                <span className="grid-user-upload-badge">Your Vibe</span>
+                <button
+                  type="button"
+                  className="grid-delete-btn"
+                  aria-label="Delete uploaded video"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (window.confirm("Delete this uploaded vibe?")) {
+                      deleteVideo(video.id);
+                    }
+                  }}
+                >
+                  <Trash2 size={13} />
+                </button>
+              </>
             )}
             <div className="grid-overlay">
               <Heart size={14} fill="white" />

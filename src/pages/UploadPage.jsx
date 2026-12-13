@@ -8,7 +8,6 @@ const UploadPage = () => {
   const { currentUser, addVideo, setActiveFeedVideoId } = useApp();
 
   const [step, setStep] = useState(1); // 1 = select, 2 = details, 3 = success
-  const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [caption, setCaption] = useState("");
   const [sound, setSound] = useState("");
@@ -26,7 +25,6 @@ const UploadPage = () => {
       alert("Please select a valid video file.");
       return;
     }
-    setFile(f);
     setPreview(URL.createObjectURL(f));
     setStep(2);
   };
@@ -39,7 +37,6 @@ const UploadPage = () => {
         alert("Please drop a valid video file.");
         return;
       }
-      setFile(f);
       setPreview(URL.createObjectURL(f));
       setStep(2);
     }
@@ -49,7 +46,6 @@ const UploadPage = () => {
     e.stopPropagation();
     const sampleUrl = "https://assets.mixkit.co/videos/preview/mixkit-young-woman-skater-performing-a-trick-41121-large.mp4";
     setPreview(sampleUrl);
-    setFile({ name: "sample-dance-vibe.mp4", size: 5242880 });
     setCaption("Just dropped this new trick! How did I do? 🔥 #skate #vibes");
     setTags("skate, vibes, tricks, fyp");
     setStep(2);
@@ -83,6 +79,7 @@ const UploadPage = () => {
         shares: 0,
         saves: 0,
         duration: 15,
+        privacy,
         tags: parsedTags.length > 0 ? parsedTags : ["VibesTok"],
         createdAt: new Date().toISOString(),
         isUserUpload: true,
@@ -98,7 +95,6 @@ const UploadPage = () => {
 
   const reset = () => {
     setStep(1);
-    setFile(null);
     setPreview(null);
     setCaption("");
     setSound("");

@@ -2,17 +2,26 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, Send, Heart } from "lucide-react";
 import { useApp } from "../../context/AppContext";
-import { mockUsers, formatNumber } from "../../data/mockData";
+import { formatNumber } from "../../data/mockData";
 
 const CommentsPanel = ({ videoId, onClose }) => {
   const navigate = useNavigate();
-  const { comments, currentUser, addComment } = useApp();
+  const {
+    comments,
+    currentUser,
+    getUserById,
+    likedComments,
+    toggleCommentLike,
+    addComment,
+    settings,
+  } = useApp();
   const [text, setText] = useState("");
   const videoComments = comments[videoId] || [];
+  const commentsDisabled = settings.allowComments === "no_one";
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!text.trim()) return;
+    if (commentsDisabled || !text.trim()) return;
     addComment(videoId, text.trim());
     setText("");
   };
@@ -37,7 +46,8 @@ const CommentsPanel = ({ videoId, onClose }) => {
             <div className="no-comments">Be the first to comment! 💬</div>
           )}
           {videoComments.map((comment) => {
-            const user = mockUsers.find((u) => u.id === comment.userId) || currentUser;
+            const user = getUserById(comment.userId) || currentUser;
+            const isCommentLiked = likedComments.has(comment.id);
             return (
               <div key={comment.id} className="comment-item">
                 <img
@@ -58,10 +68,19 @@ const CommentsPanel = ({ videoId, onClose }) => {
                   <div className="comment-text">{comment.text}</div>
                   <div className="comment-time">{new Date(comment.createdAt).toLocaleDateString()}</div>
                 </div>
-                <div className="comment-likes">
-                  <Heart size={14} />
+                <button
+                  type="button"
+                  className={`comment-likes ${isCommentLiked ? "liked" : ""}`}
+                  onClick={() => toggleCommentLike(videoId, comment.id)}
+                  aria-label="Like comment"
+                >
+                  <Heart
+                    size={14}
+                    fill={isCommentLiked ? "#fe2c55" : "transparent"}
+                    color={isCommentLiked ? "#fe2c55" : "currentColor"}
+                  />
                   <span>{formatNumber(comment.likes)}</span>
-                </div>
+                </button>
               </div>
             );
           })}
@@ -72,10 +91,15 @@ const CommentsPanel = ({ videoId, onClose }) => {
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Add a comment..."
+            placeholder={commentsDisabled ? "Comments are disabled in Settings" : "Add a comment..."}
             className="comment-input"
+            disabled={commentsDisabled}
           />
-          <button type="submit" className={`send-btn ${text.trim() ? "active" : ""}`} disabled={!text.trim()}>
+          <button
+            type="submit"
+            className={`send-btn ${!commentsDisabled && text.trim() ? "active" : ""}`}
+            disabled={commentsDisabled || !text.trim()}
+          >
             <Send size={18} />
           </button>
         </form>

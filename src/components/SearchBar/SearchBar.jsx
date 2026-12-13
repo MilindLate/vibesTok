@@ -2,11 +2,11 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X, TrendingUp, Hash } from "lucide-react";
 import { useApp } from "../../context/AppContext";
-import { trendingHashtags, mockUsers, mockVideos } from "../../data/mockData";
+import { trendingHashtags } from "../../data/mockData";
 
 const SearchBar = ({ onClose }) => {
   const navigate = useNavigate();
-  const { setActiveFeedVideoId } = useApp();
+  const { users, videos, setActiveFeedVideoId } = useApp();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState(null);
 
@@ -17,13 +17,16 @@ const SearchBar = ({ onClose }) => {
       return;
     }
     const lq = q.toLowerCase();
-    const users = mockUsers.filter(
+    const matchedUsers = users.filter(
       (u) => u.username.toLowerCase().includes(lq) || u.displayName.toLowerCase().includes(lq)
     );
-    const videos = mockVideos.filter(
-      (v) => v.caption.toLowerCase().includes(lq) || v.tags?.some((t) => t.toLowerCase().includes(lq))
+    const matchedVideos = videos.filter(
+      (v) =>
+        v.caption.toLowerCase().includes(lq) ||
+        v.sound?.toLowerCase().includes(lq) ||
+        v.tags?.some((t) => t.toLowerCase().includes(lq))
     );
-    setResults({ users, videos });
+    setResults({ users: matchedUsers, videos: matchedVideos });
   };
 
   const handleUserClick = (userId) => {

@@ -1,15 +1,53 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Bell, Heart, UserPlus, MessageCircle, CheckCheck, Video, Send } from "lucide-react";
 import { useApp } from "../context/AppContext";
-import { mockUsers } from "../data/mockData";
 
 const InboxPage = () => {
-  const { notifications, markNotificationsRead, messages, markMessageRead } = useApp();
-  const [activeTab, setActiveTab] = useState("all"); // 'all' or 'messages'
+  const navigate = useNavigate();
+  const {
+    notifications,
+    markNotificationsRead,
+    messages,
+    markMessageRead,
+    chatHistory,
+    sendDirectMessage,
+    getUserById,
+    activeChatUserId,
+    setActiveChatUserId,
+  } = useApp();
+
+  const initialThread = activeChatUserId
+    ? messages.find((m) => m.from === activeChatUserId) || {
+        id: `dm_${activeChatUserId}`,
+        from: activeChatUserId,
+        preview: "",
+        time: "Now",
+        unread: false,
+      }
+    : null;
+
+  const [activeTab, setActiveTab] = useState(activeChatUserId ? "messages" : "all");
   const [marked, setMarked] = useState(false);
-  const [selectedChat, setSelectedChat] = useState(null);
+  const [selectedChat, setSelectedChat] = useState(initialThread);
   const [chatInput, setChatInput] = useState("");
-  const [chatHistory, setChatHistory] = useState({});
+  const [prevActiveChatUserId, setPrevActiveChatUserId] = useState(activeChatUserId);
+
+  if (activeChatUserId !== prevActiveChatUserId) {
+    setPrevActiveChatUserId(activeChatUserId);
+    if (activeChatUserId) {
+      const thread = messages.find((m) => m.from === activeChatUserId) || {
+        id: `dm_${activeChatUserId}`,
+        from: activeChatUserId,
+        preview: "",
+        time: "Now",
+        unread: false,
+      };
+      setActiveTab("messages");
+      setSelectedChat(thread);
+      setActiveChatUserId(null);
+    }
+  }
 
   const handleMarkAll = () => {
     markNotificationsRead();
@@ -36,15 +74,10 @@ const InboxPage = () => {
     markMessageRead(msg.id);
   };
 
-  const sendDirectMessage = (e) => {
+  const handleSendDirectMessage = (e) => {
     e.preventDefault();
     if (!chatInput.trim() || !selectedChat) return;
-    const authorId = selectedChat.from;
-    const updated = [
-      ...(chatHistory[authorId] || []),
-      { sender: "me", text: chatInput.trim(), time: "Just now" },
-    ];
-    setChatHistory({ ...chatHistory, [authorId]: updated });
+    sendDirectMessage(selectedChat.from, chatInput.trim());
     setChatInput("");
   };
 
@@ -80,7 +113,12 @@ const InboxPage = () => {
       {activeTab === "all" ? (
         <div className="notifications-list">
           {notifications.map((n) => (
-            <div key={n.id} className={`notification-item ${n.read ? "read" : "unread"}`}>
+            <div
+              key={n.id}
+              className={`notification-item ${n.read ? "read" : "unread"}`}
+              style={{ cursor: n.userId ? "pointer" : "default" }}
+              onClick={() => n.userId && navigate(`/user/${n.userId}`)}
+            >
               <div className="notif-avatar-wrapper">
                 <img src={n.avatar} alt="User avatar" className="notif-avatar" />
                 <span className="notif-badge-icon">{getIcon(n.type)}</span>
@@ -101,7 +139,12 @@ const InboxPage = () => {
           {!selectedChat ? (
             <div className="messages-list">
               {messages.map((m) => {
-                const sender = mockUsers.find((u) => u.id === m.from);
+                const sender = getUserById(m.from);
+                const latestReplies = chatHistory[m.from];
+                const lastText =
+                  latestReplies && latestReplies.length > 0
+                    ? latestReplies[latestReplies.length - 1].text
+                    : m.preview;
                 return (
                   <div
                     key={m.id}
@@ -111,7 +154,7 @@ const InboxPage = () => {
                     <img src={sender?.avatar} alt={sender?.username} className="message-avatar" />
                     <div className="message-info">
                       <div className="message-sender">{sender?.displayName}</div>
-                      <div className="message-snippet">{m.preview}</div>
+                      <div className="message-snippet">{lastText}</div>
                     </div>
                     <div className="message-meta">
                       <span className="message-time">{m.time}</span>
@@ -128,21 +171,29 @@ const InboxPage = () => {
                   ← Back
                 </button>
                 {(() => {
-                  const sender = mockUsers.find((u) => u.id === selectedChat.from);
+                  const sender = getUserById(selectedChat.from);
                   return (
-                    <div className="chat-user-header">
+                    <div
+                      className="chat-user-header"
+                      style={{ cursor: "pointer" }}
+                      onClick={() => sender && navigate(`/user/${sender.id}`)}
+                    >
                       <img src={sender?.avatar} alt={sender?.username} className="chat-avatar" />
-                      <span>{sender?.displayName} (@{sender?.username})</span>
+                      <span>
+                        {sender?.displayName} (@{sender?.username})
+                      </span>
                     </div>
                   );
                 })()}
               </div>
 
               <div className="chat-messages-area">
-                <div className="chat-bubble received">
-                  <p>{selectedChat.preview}</p>
-                  <span className="bubble-time">{selectedChat.time}</span>
-                </div>
+                {selectedChat.preview && (
+                  <div className="chat-bubble received">
+                    <p>{selectedChat.preview}</p>
+                    <span className="bubble-time">{selectedChat.time}</span>
+                  </div>
+                )}
                 {(chatHistory[selectedChat.from] || []).map((msg, idx) => (
                   <div key={idx} className={`chat-bubble ${msg.sender === "me" ? "sent" : "received"}`}>
                     <p>{msg.text}</p>
@@ -151,7 +202,7 @@ const InboxPage = () => {
                 ))}
               </div>
 
-              <form className="chat-input-bar" onSubmit={sendDirectMessage}>
+              <form className="chat-input-bar" onSubmit={handleSendDirectMessage}>
                 <input
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}

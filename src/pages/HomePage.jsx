@@ -3,7 +3,7 @@ import Feed from "../components/Feed/Feed";
 import Sidebar from "../components/Sidebar/Sidebar";
 import BottomNav from "../components/BottomNav/BottomNav";
 import SearchBar from "../components/SearchBar/SearchBar";
-import { Search, Zap } from "lucide-react";
+import { Search } from "lucide-react";
 
 const HomePage = () => {
   const [activeTab, setActiveTab] = useState("foryou");
@@ -33,7 +33,7 @@ const HomePage = () => {
           </button>
         </header>
 
-        <Feed />
+        <Feed feedTab={activeTab} />
 
         {showSearch && <SearchBar onClose={() => setShowSearch(false)} />}
       </main>

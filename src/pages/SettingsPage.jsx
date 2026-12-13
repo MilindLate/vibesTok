@@ -1,8 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, Shield, Bell, Moon, Sun, Lock, Eye, Users,
-  Smartphone, Database, HelpCircle, LogOut, Check, Info, Trash2
+  ArrowLeft, Shield, Bell, Smartphone, Database, HelpCircle, LogOut, Check, Trash2
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 

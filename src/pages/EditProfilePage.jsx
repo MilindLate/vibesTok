@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Camera, Check, Globe, AtSign, Tv, Sparkles, Link } from "lucide-react";
+import { ArrowLeft, Camera, Check, Globe, AtSign, Tv, Sparkles } from "lucide-react";
 import { useApp } from "../context/AppContext";
 
 const AVATAR_PRESETS = [
@@ -24,10 +24,18 @@ const EditProfilePage = () => {
 
   const handleCustomAvatarUpload = (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setAvatar(url);
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Please choose an image smaller than 2MB.");
+      return;
     }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAvatar(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSelectPreset = (seed) => {

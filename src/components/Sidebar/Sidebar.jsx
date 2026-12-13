@@ -1,12 +1,13 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { Home, Compass, PlusSquare, Bell, User, Zap, TrendingUp } from "lucide-react";
 import { useApp } from "../../context/AppContext";
-import { trendingHashtags, mockUsers, formatNumber } from "../../data/mockData";
+import { trendingHashtags, formatNumber } from "../../data/mockData";
 
 const Sidebar = () => {
-  const { followedUsers, toggleFollow, unreadCount } = useApp();
-  const suggestedUsers = mockUsers.slice(1, 5);
+  const navigate = useNavigate();
+  const { users, currentUser, followedUsers, toggleFollow, unreadCount } = useApp();
+  const suggestedUsers = users.filter((u) => u.id !== currentUser.id).slice(0, 4);
 
   return (
     <aside className="sidebar">
@@ -65,8 +66,18 @@ const Sidebar = () => {
           const isFollowed = followedUsers.has(user.id);
           return (
             <div key={user.id} className="suggested-user">
-              <img src={user.avatar} alt={user.username} className="suggested-avatar" />
-              <div className="suggested-info">
+              <img
+                src={user.avatar}
+                alt={user.username}
+                className="suggested-avatar"
+                style={{ cursor: "pointer" }}
+                onClick={() => navigate(`/user/${user.id}`)}
+              />
+              <div
+                className="suggested-info"
+                style={{ cursor: "pointer" }}
+                onClick={() => navigate(`/user/${user.id}`)}
+              >
                 <div className="suggested-name">{user.displayName}</div>
                 <div className="suggested-followers">{formatNumber(user.followers)} followers</div>
               </div>

@@ -3160,3 +3160,151 @@ img {
   opacity: 0.92;
   transform: translateY(-1px);
 }
+
+
+/* ============================================================
+   LIGHT THEME SUPPORT & EXTRA INTERACTION STYLES
+   ============================================================ */
+[data-theme="light"] {
+  --vt-bg: #f6f7fb;
+  --vt-surface: #ffffff;
+  --vt-surface2: #eef0f6;
+  --vt-surface3: #e3e6ef;
+  --vt-border: rgba(15, 23, 42, 0.1);
+  --vt-text: #0f172a;
+  --vt-text2: #334155;
+  --vt-text3: #64748b;
+}
+
+[data-theme="light"] body,
+[data-theme="light"] .app-layout,
+[data-theme="light"] .page-main {
+  background: var(--vt-bg);
+  color: var(--vt-text);
+}
+
+[data-theme="light"] .sidebar,
+[data-theme="light"] .bottom-nav {
+  background: var(--vt-surface);
+  border-color: var(--vt-border);
+}
+
+[data-theme="light"] .subpage-back-btn:hover {
+  color: var(--vt-text);
+}
+
+/* VideoCard More Menu */
+.more-menu-wrapper {
+  position: relative;
+}
+
+.video-more-menu {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  min-width: 165px;
+  background: rgba(18, 20, 28, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 40;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+.video-more-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.video-more-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.video-more-item.danger {
+  color: var(--vt-accent, #fe2c55);
+}
+
+/* Feed Empty State (Following Tab) */
+.feed-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 32px;
+  color: var(--vt-text2);
+}
+
+.feed-empty-icon {
+  color: var(--vt-accent);
+  opacity: 0.85;
+}
+
+.feed-empty-state h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--vt-text);
+}
+
+.feed-empty-state p {
+  font-size: 14px;
+  max-width: 300px;
+  color: var(--vt-text3);
+}
+
+/* Profile Grid Delete Button */
+.grid-delete-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.grid-delete-btn:hover {
+  background: var(--vt-accent, #fe2c55);
+  transform: scale(1.08);
+}
+
+/* Comment Likes Button */
+.comment-likes {
+  background: none;
+  border: none;
+  color: var(--vt-text3);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+}
+
+.comment-likes.liked {
+  color: var(--vt-accent, #fe2c55);
+}

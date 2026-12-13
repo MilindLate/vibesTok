@@ -1,30 +1,35 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { Search, Hash, TrendingUp, Compass, Play } from "lucide-react";
+import { Search, TrendingUp, Compass, Play } from "lucide-react";
 import { useApp } from "../context/AppContext";
-import { trendingHashtags, mockVideos, mockUsers, formatNumber } from "../data/mockData";
+import { trendingHashtags, formatNumber } from "../data/mockData";
 
 const DiscoverPage = () => {
   const navigate = useNavigate();
-  const { setActiveFeedVideoId } = useApp();
+  const { videos, getUserById, setActiveFeedVideoId } = useApp();
   const [searchParams] = useSearchParams();
   const initialTag = searchParams.get("tag") || "";
+  const [prevInitialTag, setPrevInitialTag] = useState(initialTag);
   const [query, setQuery] = useState(initialTag);
   const [activeCategory, setActiveCategory] = useState("All");
 
-  useEffect(() => {
-    if (initialTag) {
-      setQuery(initialTag);
-    }
-  }, [initialTag]);
+  if (initialTag !== prevInitialTag) {
+    setPrevInitialTag(initialTag);
+    setQuery(initialTag);
+  }
 
   const categories = ["All", "Dance", "Food", "Tech", "Fitness", "Comedy", "Travel", "Music"];
 
-  const filteredVideos = mockVideos.filter((v) => {
+  const filteredVideos = videos.filter((v) => {
+    const author = getUserById(v.userId);
+    const lq = query.toLowerCase();
     const matchesQuery =
       !query ||
-      v.caption.toLowerCase().includes(query.toLowerCase()) ||
-      v.tags?.some((t) => t.toLowerCase().includes(query.toLowerCase()));
+      v.caption.toLowerCase().includes(lq) ||
+      v.sound?.toLowerCase().includes(lq) ||
+      v.tags?.some((t) => t.toLowerCase().includes(lq)) ||
+      author?.username.toLowerCase().includes(lq) ||
+      author?.displayName.toLowerCase().includes(lq);
 
     const matchesCategory =
       activeCategory === "All" ||
@@ -101,7 +106,7 @@ const DiscoverPage = () => {
         </h2>
         <div className="discover-grid">
           {filteredVideos.map((video) => {
-            const author = mockUsers.find((u) => u.id === video.userId);
+            const author = getUserById(video.userId);
             return (
               <div
                 key={video.id}

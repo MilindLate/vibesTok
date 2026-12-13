@@ -15,7 +15,8 @@ const UserProfilePage = () => {
     videos,
     followedUsers,
     toggleFollow,
-    setActiveFeedVideoId
+    setActiveFeedVideoId,
+    setActiveChatUserId
   } = useApp();
 
   const [activeTab, setActiveTab] = useState("videos");
@@ -128,7 +129,10 @@ const UserProfilePage = () => {
               </button>
               <button
                 className="secondary-btn icon-flex-btn"
-                onClick={() => navigate("/inbox")}
+                onClick={() => {
+                  setActiveChatUserId(targetUser.id);
+                  navigate("/inbox");
+                }}
               >
                 <MessageCircle size={16} />
                 <span>Message</span>
