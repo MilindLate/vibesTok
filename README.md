@@ -1,5 +1,6 @@
 # ⚡️ VibesTok
 
+
 A fast, interactive, and responsive TikTok-like short-form social video platform built with React, Vite, and modern CSS.
 
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
